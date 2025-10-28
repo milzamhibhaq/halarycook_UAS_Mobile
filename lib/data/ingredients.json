@@ -1,0 +1,4 @@
+[
+  {"id": 1, "nama": "Cabai Merah", "harga": 2000, "gambar": "assets/images/cabai.jpg"},
+  {"id": 2, "nama": "Bawang Merah", "harga": 1500, "gambar": "assets/images/bawang.jpg"}
+]
