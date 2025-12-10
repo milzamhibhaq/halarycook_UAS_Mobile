@@ -11,16 +11,14 @@ class RegisterScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            TextField(decoration: const InputDecoration(labelText: 'Nama')),
+            TextField(decoration: const InputDecoration(labelText: 'Name')),
             TextField(decoration: const InputDecoration(labelText: 'Email')),
             TextField(
               decoration: const InputDecoration(labelText: 'Password'),
               obscureText: true,
             ),
             TextField(
-              decoration: const InputDecoration(
-                labelText: 'Konfirmasi Password',
-              ),
+              decoration: const InputDecoration(labelText: 'Confirm Password'),
               obscureText: true,
             ),
             const SizedBox(height: 16),
@@ -29,7 +27,7 @@ class RegisterScreen extends StatelessWidget {
                 backgroundColor: const Color(0xFF7C2531),
               ),
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Daftar'),
+              child: const Text('Registers'),
             ),
           ],
         ),

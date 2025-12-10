@@ -11,7 +11,7 @@ class LoginDaftar extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            TextField(decoration: const InputDecoration(labelText: 'Nama')),
+            TextField(decoration: const InputDecoration(labelText: 'name')),
             const SizedBox(height: 8),
             TextField(decoration: const InputDecoration(labelText: 'Email')),
             const SizedBox(height: 8),
@@ -23,7 +23,7 @@ class LoginDaftar extends StatelessWidget {
             ElevatedButton(
               onPressed: () =>
                   Navigator.of(context).pushReplacementNamed('/app'),
-              child: const Text('Daftar'),
+              child: const Text('Register'),
             ),
           ],
         ),

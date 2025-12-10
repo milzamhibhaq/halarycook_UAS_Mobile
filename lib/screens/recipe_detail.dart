@@ -1,122 +1,86 @@
 import 'package:flutter/material.dart';
-import '../models/recipe_model.dart';
+import '../models/meal.dart';
+import '../services/meal_api_service.dart';
 
-class RecipeDetail extends StatefulWidget {
-  final Recipe recipe;
-  const RecipeDetail({super.key, required this.recipe});
+class RecipeDetailPage extends StatefulWidget {
+  final String mealId;
+
+  const RecipeDetailPage({super.key, required this.mealId});
 
   @override
-  State<RecipeDetail> createState() => _RecipeDetailState();
+  State<RecipeDetailPage> createState() => _RecipeDetailPageState();
 }
 
-class _RecipeDetailState extends State<RecipeDetail> {
-  late Recipe _recipe;
-  bool _liked = false;
+class _RecipeDetailPageState extends State<RecipeDetailPage> {
+  final _service = MealApiService();
+  late Future<Meal?> _futureMeal;
 
   @override
   void initState() {
     super.initState();
-    _recipe = widget.recipe;
-  }
-
-  void _toggleLike() {
-    setState(() {
-      _liked = !_liked;
-      _recipe = Recipe(
-        id: _recipe.id,
-        nama: _recipe.nama,
-        gambar: _recipe.gambar,
-        bahan: _recipe.bahan,
-        langkah: _recipe.langkah,
-        like: _liked
-            ? _recipe.like + 1
-            : (_recipe.like > 0 ? _recipe.like - 1 : 0),
-        komentar: _recipe.komentar,
-      );
-    });
+    _futureMeal = _service.getMealDetail(widget.mealId);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_recipe.nama),
-        foregroundColor: Colors.white,
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: _recipe.gambar.startsWith('http')
-                  ? Image.network(
-                      _recipe.gambar,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          const Center(child: Icon(Icons.broken_image)),
-                    )
-                  : Image.asset(_recipe.gambar, fit: BoxFit.cover),
+      appBar: AppBar(title: const Text('recipe detail')),
+      body: FutureBuilder<Meal?>(
+        future: _futureMeal,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          } else if (!snapshot.hasData || snapshot.data == null) {
+            return const Center(
+              child: Text('Meal not found', textAlign: TextAlign.center),
+            );
+          }
+
+          final meal = snapshot.data!;
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(meal.thumbnail),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  meal.name,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${meal.category} • ${meal.area}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'ingredients:',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                ...List.generate(meal.ingredients.length, (index) {
+                  final ing = meal.ingredients[index];
+                  final meas = meal.measures[index];
+                  return Text('• $ing ${meas.isNotEmpty ? '($meas)' : ''}');
+                }),
+                const SizedBox(height: 16),
+                Text(
+                  'instructions:',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(meal.instructions),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        _recipe.nama,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          IconButton(
-                            icon: Icon(
-                              _liked ? Icons.favorite : Icons.favorite_border,
-                              color: Colors.red,
-                            ),
-                            onPressed: _toggleLike,
-                          ),
-                          Text('${_recipe.like}'),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Bahan',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  ..._recipe.bahan.map(
-                    (b) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4.0),
-                      child: Text('• $b'),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Langkah',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  ..._recipe.langkah.asMap().entries.map(
-                    (e) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6.0),
-                      child: Text('${e.key + 1}. ${e.value}'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

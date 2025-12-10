@@ -31,6 +31,10 @@ dependencies:
   flutter:
     sdk: flutter
 
+
+  http: ^1.2.0
+  provider: ^6.0.0
+
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
@@ -62,9 +66,8 @@ flutter:
   uses-material-design: true
 
   assets:
-    - lib/data/recipes.json
-    - lib/data/ingredients.json
     - assets/images/
+
 
   # If you prefer to include a bundled font, you can add it here. We use
   # google_fonts package in code to load Poppins at runtime instead of
